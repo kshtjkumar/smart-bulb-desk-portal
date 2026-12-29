@@ -1,8 +1,9 @@
-# Local credentials & board MAC overrides (NEVER commit)
+# Local credentials & dev notes
 .env
 .env.*
 !.env.example
 .flash_boards.env
+task.md
 secrets.h
 **/secrets.h
 !**/secrets.h.example

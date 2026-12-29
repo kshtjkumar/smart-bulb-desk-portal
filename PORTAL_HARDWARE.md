@@ -14,8 +14,8 @@ All optional components are hot-plug safe — firmware boots cleanly if you omit
 |---|---|---:|---|---|---|
 | **Desk Console MCU (`ESP #2`)** | `ESP32-S3` DevKit (`N16R8`, dual parallel USB-C, `65.0 × 30.0 mm`) *(or classic `ESP32-DevKit` / `ESP32-C3`)* | 1 | **Required** | `5V` USB-C | Runs Tuya bulb LAN control, OLED/Knob UI, schedules, LED strip & cloud feed |
 | **Smart Bulb** | Any **Tuya Wi-Fi RGB+CCT Smart Bulb** (`v3.3` / `v3.4` / `v3.5`, tested on Wipro 12.5W `v3.5` Type B) | 1 | **Required** | Mains AC | Must be paired in Smart Life / Tuya Smart once to extract `local_key` |
-| **Desk Display** | `0.96"` I2C 4-pin Monochrome OLED (`SSD1306` / `SSD1315` / `SH1106`, `27.5 × 27.5 mm` PCB — tested: GoldenMorning Blue, Robu SKU `617724`) | 1 | Recommended | `3.3V` I2C (`0x3C`/`0x3D`) | **Watch pin order**: SKU `617724` is `GND, VCC, SCL, SDA` (`GND` first!) |
-| **Rotary Encoder** | `M274` / `KY-040` 360° Rotary Encoder Module with push switch (`19 × 32 mm` PCB, `M7` collar, `6.0 mm` D-shaft, `90°` pins — Robu SKU `11517`) | 1 | Recommended | `3.3V` (`+` pin!) | **NEVER connect `+` to `5V`** — protects ESP32-S3 `3.3V` GPIOs |
+| **Desk Display** | `0.96"` I2C 4-pin Monochrome OLED (`SSD1306` / `SSD1315` / `SH1106`, `27.5 × 27.5 mm` PCB) | 1 | Recommended | `3.3V` I2C (`0x3C`/`0x3D`) | **Watch pin order**: verify `GND` vs `VCC` silkscreen (`GND-VCC-SCL-SDA` vs `VCC-GND-SCL-SDA`) |
+| **Rotary Encoder** | `KY-040` / `M274` 360° Rotary Encoder Module with push switch (`19 × 32 mm` PCB, `M7` collar, `6.0 mm` D-shaft, `90°` pins) | 1 | Recommended | `3.3V` (`+` pin!) | **NEVER connect `+` to `5V`** — protects ESP32-S3 `3.3V` GPIOs |
 | **Bedside Pod MCU (`ESP #1`)** | `ESP32-C3` DevKit (`4 MB DIO`, `50.0 × 25.0 mm` up to `54.4 × 25.4 mm`) *(or `ESP32-S3`)* | 1 | Optional *(required for Campus WPA2-Enterprise or Bedside Gestures)* | `5V` USB-C | Runs `esp_iot_ap` NAT SoftAP + Bedside `VL53L5CX` dual-gesture controller |
 | **Bedside Gesture Sensor** | `SmartElex VL53L5CX` 8×8 / 4×4 ToF Imager breakout (`25.4 × 25.4 mm`, `0x29` I2C) | 1 | Optional (Bedside Pod) | `3.3V` I2C (`0x29`) | Mount with soldered pins at **TOP edge pointing straight BACK** (or Qwiic pointing straight DOWN) |
 | **Wi-Fi LED Strip Controller** | **Magic Home / FluxLED** Wi-Fi RGB controller (`AK001-ZJ21410`, model `0x33`, TCP `5577`, UDP `48899`) + 12V/5V RGB strip | 1 | Optional | Strip PSU | Auto night sleep glow, BSE SENSEX Red/Green, 23:30 Party Mode & `0.55s` bedside palm hold |
@@ -30,11 +30,11 @@ All optional components are hot-plug safe — firmware boots cleanly if you omit
 ### A. Desk Wall Console — `ESP32-S3-N16R8` (`esp_notifier/`, 9 Wires)
 
 > [!CAUTION]
-> On `ESP32-S3-N16R8`, **`GPIO 26–37`** are reserved for Flash / Octal PSRAM, **`GPIO 19–20`** for native USB-CDC, and **`GPIO 0, 3, 45, 46`** for boot strapping. Wire BOTH `M274` `+` and `OLED` `VCC` strictly to **`3V3`** (**NEVER `5V`**). Double-check GoldenMorning SKU `617724` header silkscreen: **`GND` is Pin 1, `VCC` is Pin 2**!
+> On `ESP32-S3-N16R8`, **`GPIO 26–37`** are reserved for Flash / Octal PSRAM, **`GPIO 19–20`** for native USB-CDC, and **`GPIO 0, 3, 45, 46`** for boot strapping. Wire BOTH `M274` `+` and `OLED` `VCC` strictly to **`3V3`** (**NEVER `5V`**). Double-check your `0.96"` OLED header silkscreen before wiring (`GND` is Pin 1 on many `GND-VCC-SCL-SDA` modules)!
 
 | Peripheral | Module Pin | ESP32-S3 Pin | Notes |
 |---|---|---|---|
-| **0.96" I2C OLED** | `GND` (Pin 1) | `GND` | Common ground (`GND` first on SKU `617724`) |
+| **0.96" I2C OLED** | `GND` (Pin 1) | `GND` | Common ground (verify `GND` vs `VCC` on your PCB) |
 | **0.96" I2C OLED** | `VCC` (Pin 2) | `3V3` | Strictly `3.3V` (`~10–15 mA`; auto-blanks OFF after `25s` idle) |
 | **0.96" I2C OLED** | `SCL` (Pin 3) | `GPIO 9` | Hardware I2C (`400 kHz` Fast-Mode w/ `100 kHz` auto-fallback, `0x3C`/`0x3D`) |
 | **0.96" I2C OLED** | `SDA` (Pin 4) | `GPIO 11` | Hardware I2C (`400 kHz` w/ `100 kHz` auto-fallback; safe GPIO) |

@@ -56,7 +56,7 @@ Before spending 6–8 hours printing both shells, print **`case/stl/artdeco_desk
 3. **D-shaft knob bores (`4A` / `4B` / `4C`)**: Press your rotary encoder's `6.0 mm` D-shaft into the three test bores:
    - `4A` = `6.10 mm` (tight / well-tuned direct-drive printer)
    - `4B` = `6.30 mm` (medium)
-   - `4C` = `6.50 mm` (shipped default — calibrated for Ultimaker / campus FDM hole shrinkage)
+   - `4C` = `6.50 mm` (shipped default — includes standard `0.4 mm` FDM hole-shrinkage compensation)
 4. **Open-edge ESP32 stair caliper**: Slide your soldered `ESP32-S3` (`<= 31.3 mm` wide) and `ESP32-C3` (`<= 26.4 mm` wide) boards into the stepped side gauge to confirm snug cradle fit.
 
 ### Need to Adjust Tolerances for Your Printer?
@@ -80,7 +80,7 @@ Both scripts automatically re-load the exported binary STLs and verify `0.0 mm³
 
 > [!CAUTION]
 > 1. **3.3V ONLY**: Power the `0.96"` OLED, `M274` rotary encoder (`+`), and `VL53L5CX` strictly from **`3V3`** — **NEVER `5V`**.
-> 2. **OLED Pin 1 = `GND`**: Double-check your `0.96"` OLED silkscreen! GoldenMorning SKU `617724` uses **`GND, VCC, SCL, SDA`** (`GND` first), whereas some other brands swap `VCC` and `GND`.
+> 2. **Verify OLED `GND`/`VCC` Pin Order**: Check your `0.96"` OLED silkscreen before powering! Many modules use **`GND, VCC, SCL, SDA`** (`GND` first), while others swap `VCC` and `GND`.
 > 3. **ESP32-C3 Strapping Pins**: On ESP #1, wire `VL53L5CX` strictly to strapping-free **`GPIO 6` (`SDA`)** and **`GPIO 7` (`SCL`)** — never `GPIO 2`, `8`, or `9`.
 > 4. **Wire Length**: Use **`9–11 cm`** Female-to-Female Dupont leads (or direct soldered silicone wire) so the harness folds cleanly into the `21.0 × 28.6 mm` center wire aisle. Full pinout tables are in [PORTAL_HARDWARE.md](../PORTAL_HARDWARE.md).
 

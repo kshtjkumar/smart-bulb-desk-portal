@@ -13,7 +13,7 @@ Single-color Matte Black PLA, 100% screwless, 100% support-free (<= 45 deg max o
   3. artdeco_desk_oled_clip.stl  — Gravity-locked flat X-Y-grain vertical dovetail OLED clamp bar (SF >= 2.5x).
   4. artdeco_desk_knob.stl       — Commanding Ø30x18.5mm 10-lobe scalloped Art Deco Bakelite D-shaft dial
                                    (10.4mm full D-bore + M7 hex nut skirt pocket).
-  5. artdeco_desk_fit_test.stl   — 15-min campus-lab fit gauge (OLED beveled window/recess + M7 bore/
+  5. artdeco_desk_fit_test.stl   — 15-min FDM calibration fit gauge (OLED beveled window/recess + M7 bore/
                                    counterbore + 3x D-shaft bores + open-edge 31.3/26.4mm ESP stair caliper).
 
 Run via:
@@ -1053,7 +1053,7 @@ def build_art_deco_knob(p: dict) -> trimesh.Trimesh:
 
 
 def build_fit_test(p: dict) -> trimesh.Trimesh:
-    """15-min campus-lab fit gauge: OLED sunken amphitheater + recess, M7 bore/counterbore,
+    """15-min FDM calibration fit gauge: OLED sunken amphitheater + recess, M7 bore/counterbore,
     3x D-shaft bores (6.1/6.3/6.5mm), AND open-edge 30.5mm/25.5mm ESP32 stair caliper!"""
     pr, oled, rot = p["printer"], p["oled_096"], p["rotary_encoder"]
     clr, hcomp, wall = float(pr["clearance_mm"]), float(pr["hole_shrink_comp_mm"]), float(pr["wall_mm"])

@@ -189,7 +189,7 @@ inline constexpr BulbHealthConfig kBulbHealth = {
 
 inline constexpr LedStripConfig kLedStrip = {
     true,
-    "021122334404",
+    "",
     "192.168.4.17",
     StripWiring::Grb,
     true,

@@ -554,7 +554,7 @@ def cmd_provision(args: argparse.Namespace) -> int:
             if not found:
                 print(
                     "ERROR: No LEDnet/Magic Home controller found on UDP 48899.\n"
-                    "Confirm Mac Wi-Fi is connected to the flashing LEDnetXXXXXX AP and retry.",
+                    "Confirm your computer's Wi-Fi is connected to the flashing LEDnetXXXXXX AP and retry.",
                     file=sys.stderr,
                 )
                 return 1
@@ -578,7 +578,7 @@ def cmd_provision(args: argparse.Namespace) -> int:
         if "+ok" not in ssid_resp.lower():
             print(
                 f"ERROR: Controller ({ip}, model={model or 'unknown'}) did not accept AT+WSSSID.\n"
-                "Controller may use an updated non-HF-AT protocol — paste this output back in chat.",
+                "Controller may use an updated non-HF-AT protocol — verify protocol compatibility.",
                 file=sys.stderr,
             )
             return 2
@@ -606,7 +606,7 @@ def cmd_provision(args: argparse.Namespace) -> int:
         print(f"< {z_resp or '(rebooting)'}")
         print(
             f"\nPROVISIONED_OK -> Controller rebooting into '{ssid}'.\n"
-            f"Switch Mac Wi-Fi back to '{ssid}' and run:\n"
+            f"Switch your computer's Wi-Fi back to '{ssid}' and run:\n"
             "  python3 -B tools/setup_magichome.py scan"
         )
         return 0

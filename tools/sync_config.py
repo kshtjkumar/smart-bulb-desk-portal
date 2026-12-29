@@ -75,8 +75,10 @@ def _require_num_range(obj: dict[str, Any], key: str, lo: float, hi: float, ctx:
 
 def _require_mac12(obj: dict[str, Any], key: str, ctx: str) -> str:
     val = obj.get(key)
+    if val == "":
+        return ""
     if not isinstance(val, str) or not MAC12_RE.fullmatch(val):
-        raise ConfigError(f"{ctx}.{key} must be a 12-hex-digit MAC string")
+        raise ConfigError(f"{ctx}.{key} must be '' (auto-discover) or a 12-hex-digit MAC string")
     return val.upper()
 
 

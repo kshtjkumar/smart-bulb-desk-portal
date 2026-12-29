@@ -58,7 +58,7 @@
 #define MASTER_PASS ""
 #endif
 #ifndef NOTIFIER_MAC
-#define NOTIFIER_MAC "02:11:22:33:44:02"
+#define NOTIFIER_MAC ""
 #endif
 #ifndef NOTIFIER_IP
 #define NOTIFIER_IP "192.168.4.10"
@@ -237,8 +237,8 @@ static uint32_t g_lastTofLanProbeMs = 0;
 static std::atomic<bool> g_hasTofLanProbed{false};
 static std::atomic<uint32_t> g_tofTargetJoinEpoch{0};
 static std::atomic<uint32_t> g_cachedNotifierIpRaw{0};
-static uint8_t g_tofTargetMac[6] = {0x90, 0x70, 0x69, 0x07, 0x44, 0xEC};
-static bool g_tofHasTargetMac = true;
+static uint8_t g_tofTargetMac[6] = {0, 0, 0, 0, 0, 0};
+static bool g_tofHasTargetMac = false;
 static String g_tofTargetIp;
 static String g_tofToken;
 
@@ -501,7 +501,7 @@ static void handleAclCli(const String& rawArg) {
     macStr.trim();
     hotspot::MacAddr mac{};
     if (!hotspot::parseMac(macStr.c_str(), mac)) {
-      Serial.println("[err] Invalid unicast MAC. Example: acl add 02:11:22:33:44:02");
+      Serial.println("[err] Invalid unicast MAC. Example: acl add AA:BB:CC:DD:EE:FF");
       return;
     }
     bool already = false;
@@ -533,7 +533,7 @@ static void handleAclCli(const String& rawArg) {
     macStr.trim();
     hotspot::MacAddr mac{};
     if (!hotspot::parseMac(macStr.c_str(), mac)) {
-      Serial.println("[err] Invalid unicast MAC. Example: acl del 02:11:22:33:44:02");
+      Serial.println("[err] Invalid unicast MAC. Example: acl del AA:BB:CC:DD:EE:FF");
       return;
     }
     bool removed = false;
@@ -1698,6 +1698,8 @@ static IPAddress resolveNotifierIp() {
         }
       }
     }
+  }
+  if (g_apActive.load()) {
     const uint32_t cachedRaw = g_cachedNotifierIpRaw.load();
     if (cachedRaw != 0U) {
       IPAddress cached(cachedRaw);
@@ -2838,9 +2840,25 @@ static void handleTofCli(const String& rawArg) {
   if (arg.startsWith("mac ")) {
     String macStr = arg.substring(4);
     macStr.trim();
+    if (macStr == "auto" || macStr == "clear") {
+      if (!writeNvsString("tof_mac", String(""))) {
+        Serial.println("[err] Failed to clear tof_mac in NVS.");
+        return;
+      }
+      taskENTER_CRITICAL(&g_aclMux);
+      std::memset(g_tofTargetMac, 0, sizeof(g_tofTargetMac));
+      g_tofHasTargetMac = false;
+      taskEXIT_CRITICAL(&g_aclMux);
+      g_cachedNotifierIpRaw.store(0U);
+      g_tofTargetJoinEpoch.fetch_add(1U, std::memory_order_relaxed);
+      g_hasTofLanProbed.store(false);
+      resetAllBedsideDeliverySubsteps();
+      Serial.println("[tof] Cleared target MAC (auto-discovery enabled).");
+      return;
+    }
     hotspot::MacAddr parsedMac{};
     if (!hotspot::parseMac(macStr.c_str(), parsedMac)) {
-      Serial.println("[err] Usage: tof mac <AA:BB:CC:DD:EE:FF>");
+      Serial.println("[err] Usage: tof mac <AA:BB:CC:DD:EE:FF|auto>");
       return;
     }
     char canon[18];

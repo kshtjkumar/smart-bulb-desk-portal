@@ -182,9 +182,12 @@ for label, payload in bad_cases:
 zero_cap = copy.deepcopy(base)
 zero_cap["bulb_health"]["max_continuous_on_mins"] = 0
 zero_cap["bulb_health"]["default_max_brightness_pct"] = 0
+zero_cap["led_strip"]["mac"] = "021122334404"
 validated_zero = sync_config.validate_config(zero_cap)
 assert validated_zero["bulb_health"]["max_continuous_on_mins"] == 0
 assert validated_zero["bulb_health"]["default_max_brightness_pct"] == 0
+assert validated_zero["led_strip"]["mac"] == "021122334404"
+assert sync_config.validate_config(base)["led_strip"]["mac"] == ""
 
 assert setup_magichome.checksum(b"\x81\x8a\x8b") == 0x96
 assert setup_magichome.build_status_query() == b"\x81\x8a\x8b\x96"
