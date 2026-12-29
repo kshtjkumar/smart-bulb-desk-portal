@@ -37,7 +37,7 @@ ESP2_MAC="$(printf '%s' "${ESP2_MAC:-}" | tr '[:upper:]' '[:lower:]')"
 
 usage() {
   cat <<'EOF'
-Usage: ./flash.sh <command> [--port /dev/cu.xxx] [--force]
+Usage: ./flash.sh <command> [--port /dev/cu.xxx|/dev/ttyACM0] [--force]
 
 Commands:
   check      Identify connected ESP chip, MAC, flash size, and assigned role
@@ -46,7 +46,7 @@ Commands:
   monitor    Open 115200 baud serial monitor on the connected ESP
 
 Options:
-  --port DEV Override USB serial port (default: auto-detect single USB ESP port)
+  --port DEV Override USB serial port (default: auto-detect single USB ESP port on macOS/Linux)
   --force    Allow flashing ESP #1 <-> ESP #2 even if MAC belongs to the other role
   -h, --help Show this help
 EOF
@@ -54,7 +54,7 @@ EOF
 
 validate_port() {
   local p="$1"
-  if [[ ! "$p" =~ ^/dev/(cu|tty)\.[A-Za-z0-9._-]+$ ]]; then
+  if [[ "$p" == *".."* ]] || [[ ! "$p" =~ ^/dev/(cu\.[A-Za-z0-9._-]+|tty\.[A-Za-z0-9._-]+|tty(ACM|USB)[0-9]+|serial/by-id/[A-Za-z0-9._:-]+)$ ]]; then
     echo "ERROR: Invalid serial port path '$p'" >&2
     exit 1
   fi
@@ -66,24 +66,22 @@ validate_port() {
 
 detect_port() {
   local -a matches=()
-  local pat candidate
+  local pat
   shopt -s nullglob
-  for pat in /dev/cu.usbmodem* /dev/cu.usbserial* /dev/cu.SLAB_USBtoUART* /dev/cu.wchusbserial*; do
-    for candidate in "$pat"; do
-      matches+=("$candidate")
-    done
+  for pat in /dev/cu.usbmodem* /dev/cu.usbserial* /dev/cu.SLAB_USBtoUART* /dev/cu.wchusbserial* /dev/ttyACM* /dev/ttyUSB*; do
+    matches+=("$pat")
   done
   shopt -u nullglob
 
   if (( ${#matches[@]} == 0 )); then
-    echo "ERROR: No ESP USB serial port found (/dev/cu.usbmodem* or /dev/cu.usbserial*)." >&2
-    echo "Plug an ESP32 into Mac USB, or pass --port /dev/cu.xxx." >&2
+    echo "ERROR: No ESP USB serial port found (/dev/cu.usbmodem*, /dev/cu.usbserial*, /dev/ttyACM*, /dev/ttyUSB*)." >&2
+    echo "Plug an ESP32 into USB (on Linux ensure dialout/uucp group), or pass --port <device>." >&2
     exit 1
   fi
   if (( ${#matches[@]} > 1 )); then
     echo "ERROR: Multiple USB serial ports detected:" >&2
     printf '  %s\n' "${matches[@]}" >&2
-    echo "Unplug the other ESP or pass --port /dev/cu.xxx so the right board is flashed." >&2
+    echo "Unplug the other ESP or pass --port <device> so the right board is flashed." >&2
     exit 1
   fi
   printf '%s\n' "${matches[0]}"

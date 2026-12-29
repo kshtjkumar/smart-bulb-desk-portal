@@ -36,6 +36,9 @@
 #ifndef UPSTREAM_SSID
 #define UPSTREAM_SSID "campus-wpa2e"
 #endif
+#ifndef UPSTREAM_PASS
+#define UPSTREAM_PASS ""
+#endif
 #ifndef EAP_IDENTITY
 #define EAP_IDENTITY ""
 #endif
@@ -121,6 +124,7 @@ static bool g_lowHeapActive = false;
 static uint32_t g_lowHeapSinceMs = 0;
 
 static String g_staSsid;
+static String g_staPass;
 static String g_eapId;
 static String g_eapUser;
 static String g_eapPass;
@@ -632,8 +636,38 @@ static uint8_t getApClientCount() {
   return 0;
 }
 
-static bool hasStaCreds() {
+static bool isValidStaPskPass(const String& pass) {
+  const size_t len = pass.length();
+  if (len == 64U) {
+    for (size_t i = 0; i < len; ++i) {
+      if (!isxdigit(static_cast<unsigned char>(pass[i]))) {
+        return false;
+      }
+    }
+    return true;
+  }
+  if (len < 8U || len > 63U) {
+    return false;
+  }
+  for (size_t i = 0; i < len; ++i) {
+    const unsigned char c = static_cast<unsigned char>(pass[i]);
+    if (c < 0x20U || c > 0x7EU) {
+      return false;
+    }
+  }
+  return true;
+}
+
+static bool isEapStaConfigured() {
   return g_staSsid.length() > 0 && g_eapUser.length() > 0 && g_eapPass.length() > 0;
+}
+
+static bool isPskStaConfigured() {
+  return !isEapStaConfigured() && g_staSsid.length() > 0 && isValidStaPskPass(g_staPass);
+}
+
+static bool hasStaCreds() {
+  return isEapStaConfigured() || isPskStaConfigured();
 }
 
 static bool isValidApCreds(const String& ssid, const String& pass) {
@@ -905,41 +939,61 @@ static void launchStaEapConnect(StaConnectMode mode,
 
   bool connectOk = WiFi.STA.begin();
   if (connectOk) {
+    const bool useEap = isEapStaConfigured();
+    if (!useEap) {
+      esp_wifi_sta_enterprise_disable();
+    }
     if (pinned && bestBssid != nullptr && bestChan >= 1 && bestChan <= 13) {
       const char* modeLabel =
           (mode == StaConnectMode::FailoverBssid)
               ? "Failover AP"
               : ((mode == StaConnectMode::FastCachedOrDirect) ? "Cached AP" : "Best AP");
       Serial.printf(
-        "[wifi] %s for '%s': bssid=%02X:%02X:%02X:%02X:%02X:%02X ch=%ld rssi=%ld\n",
+        "[wifi] %s for '%s' (%s): bssid=%02X:%02X:%02X:%02X:%02X:%02X ch=%ld rssi=%ld\n",
         modeLabel,
         g_staSsid.c_str(),
+        useEap ? "WPA2-Enterprise" : "WPA2-PSK",
         bestBssid[0], bestBssid[1], bestBssid[2],
         bestBssid[3], bestBssid[4], bestBssid[5],
         static_cast<long>(bestChan),
         static_cast<long>(bestRssi)
       );
-      connectOk = WiFi.STA.connect(
-        g_staSsid.c_str(),
-        WPA2_AUTH_PEAP,
-        identity.c_str(),
-        g_eapUser.c_str(),
-        g_eapPass.c_str(),
-        nullptr,
-        nullptr,
-        nullptr,
-        -1,
-        bestChan,
-        bestBssid,
-        true
-      );
-    } else {
+      if (useEap) {
+        connectOk = WiFi.STA.connect(
+          g_staSsid.c_str(),
+          WPA2_AUTH_PEAP,
+          identity.c_str(),
+          g_eapUser.c_str(),
+          g_eapPass.c_str(),
+          nullptr,
+          nullptr,
+          nullptr,
+          -1,
+          bestChan,
+          bestBssid,
+          true
+        );
+      } else {
+        connectOk = WiFi.STA.connect(
+          g_staSsid.c_str(),
+          g_staPass.c_str(),
+          bestChan,
+          bestBssid,
+          true
+        );
+      }
+    } else if (useEap) {
       connectOk = WiFi.STA.connect(
         g_staSsid.c_str(),
         WPA2_AUTH_PEAP,
         identity.c_str(),
         g_eapUser.c_str(),
         g_eapPass.c_str()
+      );
+    } else {
+      connectOk = WiFi.STA.connect(
+        g_staSsid.c_str(),
+        g_staPass.c_str()
       );
     }
   }
@@ -967,7 +1021,7 @@ static void serviceAsyncStaConnectScan() {
       g_staAsyncScanPending = false;
       esp_wifi_scan_stop();
       WiFi.scanDelete();
-      Serial.println("[wifi] Async AP scan timed out; falling back to direct EAP connect.");
+      Serial.println("[wifi] Async AP scan timed out; falling back to direct STA connect.");
       launchStaEapConnect(StaConnectMode::Wildcard, false, 0, nullptr, -1000);
     }
     return;
@@ -1004,7 +1058,7 @@ static void serviceAsyncStaConnectScan() {
 
 static void connectSta(bool force = false) {
   if (!hasStaCreds()) {
-    Serial.println("[wifi] No EAP creds configured. Type: set <username> <password>");
+    Serial.println("[wifi] No upstream Wi-Fi creds configured. Type 'set <user> <pass>' (WPA2-Enterprise) or 'setpsk <pass>' (Home WPA2-PSK).");
     return;
   }
   if (!force && (g_staConnected.load() || g_staGotIpEvent.load() || g_staAsyncScanPending)) {
@@ -1016,7 +1070,7 @@ static void connectSta(bool force = false) {
     if (static_cast<int32_t>(now - started) < static_cast<int32_t>(CONNECT_TIMEOUT_MS)) {
       return;
     }
-    Serial.println("[wifi] Previous EAP handshake timed out; retrying...");
+    Serial.println("[wifi] Previous STA handshake timed out; retrying...");
     if (g_staConnected.load() || g_staGotIpEvent.load()) {
       return;
     }
@@ -1055,7 +1109,12 @@ static void connectSta(bool force = false) {
     }
   }
 
-  Serial.printf("[wifi] Connecting STA to '%s' as '%s'...\n", g_staSsid.c_str(), g_eapUser.c_str());
+  if (isEapStaConfigured()) {
+    Serial.printf("[wifi] Connecting STA to '%s' as '%s' (WPA2-Enterprise)...\n",
+                  g_staSsid.c_str(), g_eapUser.c_str());
+  } else {
+    Serial.printf("[wifi] Connecting STA to '%s' (WPA2-PSK)...\n", g_staSsid.c_str());
+  }
 
   // 1) Try cached known-good BSSID or fast direct connect first (0ms SoftAP blackout!)
   if (mode == StaConnectMode::FastCachedOrDirect) {
@@ -1362,7 +1421,8 @@ static void printHelp() {
     "  lock                               Immediately lock serial CLI\n"
     "  setmaster <pass>                   Set/rotate serial master password (8..64 chars, salted SHA-256)\n"
     "  clearmaster                        Remove serial master password\n"
-    "  set <user> <pass>                  Save EAP credentials (<=64 chars) to NVS and connect\n"
+    "  set <user> <pass>                  Save WPA2-Enterprise EAP creds (<=64 chars) to NVS and connect\n"
+    "  setpsk <pass>                      Save Home 2.4GHz WPA2-PSK password (8..64 chars) to NVS and connect\n"
     "  ssid <upstream_ssid>               Save upstream SSID (1-32 chars) to NVS and reconnect\n"
     "  ap <ssid> <pass>                   Save SoftAP SSID/password (pass 8-63 chars) and reboot\n"
     "  clear                              Erase saved NVS credentials and reboot\n"
@@ -1386,7 +1446,7 @@ static void printStatus() {
     "ap_ssid='%s' ap_up=%s ap_ip=%s ch=%d ap_dns=%s napt=%s clients=%u acl=%s(%u) kicks=%lu auth=%s | "
     "tof=%s(%s,waves=%lu,strip=%lu) tx_dbm=%s last_disc=%u reset=%s wdt=%s free_heap=%lu\n",
     g_staSsid.c_str(),
-    hasStaCreds() ? "SET" : "MISSING",
+    isEapStaConfigured() ? "EAP" : (isPskStaConfigured() ? "PSK" : "MISSING"),
     staUp ? "YES" : "NO",
     staUp ? WiFi.localIP().toString().c_str() : "0.0.0.0",
     staUp ? WiFi.RSSI() : 0,
@@ -2952,14 +3012,37 @@ static void handleCliLine(const String& rawLine) {
     }
     if (!writeNvsString("eap_id", user) ||
         !writeNvsString("eap_user", user) ||
-        !writeNvsString("eap_pass", pass)) {
+        !writeNvsString("eap_pass", pass) ||
+        !writeNvsString("sta_pass", String(""))) {
       Serial.println("[err] Failed to save EAP credentials to NVS.");
       return;
     }
     g_eapId = user;
     g_eapUser = user;
     g_eapPass = pass;
+    g_staPass = "";
     Serial.printf("[nvs] Saved EAP credentials for '%s'.\n", g_eapUser.c_str());
+    g_staDownSinceMs.store(nonZeroMillis());
+    connectSta(true);
+  } else if (line == "setpsk" || line.startsWith("setpsk ")) {
+    String pass = line.length() > 6 ? line.substring(6) : String("");
+    pass.trim();
+    if (!isValidStaPskPass(pass)) {
+      Serial.println("[err] Usage: setpsk <pass> (8..64 printable ASCII chars; set SSID first via 'ssid <name>')");
+      return;
+    }
+    if (!writeNvsString("sta_pass", pass) ||
+        !writeNvsString("eap_id", String("")) ||
+        !writeNvsString("eap_user", String("")) ||
+        !writeNvsString("eap_pass", String(""))) {
+      Serial.println("[err] Failed to save WPA2-PSK credentials to NVS.");
+      return;
+    }
+    g_staPass = pass;
+    g_eapId = "";
+    g_eapUser = "";
+    g_eapPass = "";
+    Serial.printf("[nvs] Saved WPA2-PSK password for '%s'.\n", g_staSsid.c_str());
     g_staDownSinceMs.store(nonZeroMillis());
     connectSta(true);
   } else if (line == "ssid" || line.startsWith("ssid ")) {
@@ -3082,6 +3165,7 @@ void setup() {
   if (g_staSsid.length() == 0U || g_staSsid.length() > 32U) {
     g_staSsid = String(UPSTREAM_SSID);
   }
+  g_staPass = readPrefOrDefault("sta_pass", UPSTREAM_PASS);
   g_eapId = readPrefOrDefault("eap_id", EAP_IDENTITY);
   g_eapUser = readPrefOrDefault("eap_user", EAP_USERNAME);
   g_eapPass = readPrefOrDefault("eap_pass", EAP_PASSWORD);
@@ -3150,7 +3234,7 @@ void setup() {
     loadMasterAuthFromNvs();
     applyRadioTuning(false);
     startOrUpdateSoftAp(1, IPAddress(8, 8, 8, 8));
-    Serial.println("[wifi] Ready. Type 'set <username> <password>' or 'help'.");
+    Serial.println("[wifi] Ready. Type 'set <user> <pass>' (WPA2-Enterprise), 'setpsk <pass>' (Home WPA2-PSK), or 'help'.");
   }
   if (g_tofEnabled) {
     initBedsideTof();
