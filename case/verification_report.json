@@ -1,0 +1,159 @@
+{
+  "meshes_reloaded_from_stl": {
+    "artdeco_desk_shell": {
+      "watertight": true,
+      "is_volume": true,
+      "connected_bodies": 1,
+      "z_min_mm": 0.0,
+      "bed_contact_mm2": 3879.9,
+      "degenerate_faces": 0,
+      "volume_cm3": 93.78,
+      "solid_pla_g": 116.3,
+      "est_sliced_pla_g": 64.0,
+      "extents_mm": [
+        54.0,
+        112.0,
+        50.0
+      ],
+      "faces": 1790
+    },
+    "artdeco_desk_backplate": {
+      "watertight": true,
+      "is_volume": true,
+      "connected_bodies": 1,
+      "z_min_mm": 0.0,
+      "bed_contact_mm2": 3301.6,
+      "degenerate_faces": 0,
+      "volume_cm3": 20.14,
+      "solid_pla_g": 25.0,
+      "est_sliced_pla_g": 13.7,
+      "extents_mm": [
+        40.3,
+        91.75,
+        9.9
+      ],
+      "faces": 764
+    },
+    "artdeco_desk_oled_clip": {
+      "watertight": true,
+      "is_volume": true,
+      "connected_bodies": 1,
+      "z_min_mm": 0.0,
+      "bed_contact_mm2": 286.8,
+      "degenerate_faces": 0,
+      "volume_cm3": 0.83,
+      "solid_pla_g": 1.0,
+      "est_sliced_pla_g": 0.6,
+      "extents_mm": [
+        31.54,
+        11.0,
+        2.75
+      ],
+      "faces": 124
+    },
+    "artdeco_desk_knob": {
+      "watertight": true,
+      "is_volume": true,
+      "connected_bodies": 1,
+      "z_min_mm": 0.0,
+      "bed_contact_mm2": 472.0,
+      "degenerate_faces": 0,
+      "volume_cm3": 10.6,
+      "solid_pla_g": 13.1,
+      "est_sliced_pla_g": 7.2,
+      "extents_mm": [
+        30.0,
+        28.76,
+        18.5
+      ],
+      "faces": 1096
+    },
+    "artdeco_desk_fit_test": {
+      "watertight": true,
+      "is_volume": true,
+      "connected_bodies": 1,
+      "z_min_mm": 0.0,
+      "bed_contact_mm2": 3193.2,
+      "degenerate_faces": 0,
+      "volume_cm3": 12.15,
+      "solid_pla_g": 15.1,
+      "est_sliced_pla_g": 8.3,
+      "extents_mm": [
+        66.0,
+        62.0,
+        8.0
+      ],
+      "faces": 968
+    }
+  },
+  "collisions_mm3": {
+    "shell_vs_backplate": 0.0,
+    "shell_vs_oled_clip": 0.0,
+    "oled_envelope_vs_oled_clip": 0.0,
+    "esp_vs_rotary": 0.0,
+    "esp_vs_oled": 0.0,
+    "rotary_vs_oled": 0.0,
+    "knob_vs_shell": 0.0,
+    "esp_envelope_vs_shell": 0.0,
+    "esp_envelope_vs_backplate": 0.0,
+    "oled_envelope_vs_shell": 0.0,
+    "rot_envelope_vs_shell": 0.0,
+    "rot_envelope_vs_backplate": 0.0
+  },
+  "swept_wall_slide_clash_mm3": {
+    "dz_+0mm": 0.0,
+    "dz_+6mm": 0.0,
+    "dz_+16mm": 0.0,
+    "dz_+32mm": 0.0,
+    "dz_+52mm": 0.0,
+    "dz_+74mm": 0.0,
+    "dz_+92mm": 0.0,
+    "dz_+102mm": 0.0
+  },
+  "swept_oled_clip_insert_mm3": {
+    "slide_dz_0mm": 0.0,
+    "slide_dz_-5mm": 0.0,
+    "slide_dz_-11mm": 0.0,
+    "slide_dz_-16mm": 0.0,
+    "slide_dz_-22mm": 0.0,
+    "rear_drop_dy_+5mm": 0.0,
+    "rear_drop_dy_+15mm": 0.0,
+    "rear_drop_dy_+25mm": 0.0
+  },
+  "hole_continuity_clash_mm3": {
+    "rotary_m7_through_bore": 0.0,
+    "oled_viewport_through_cutout": 0.0,
+    "bottom_dual_usbc_overmold": 0.0,
+    "wall_keyhole_screw_heads": 0.0,
+    "wall_keyhole_locking_shanks": 0.0,
+    "knob_nominal_shaft_insertion": 0.0,
+    "knob_m7_hex_nut_pocket": 0.0
+  },
+  "printability": {
+    "artdeco_desk_shell": {
+      "steep_overhang_area_mm2": 0.0,
+      "max_overhang_deg": 45.0
+    },
+    "artdeco_desk_backplate": {
+      "steep_overhang_area_mm2": 0.0,
+      "max_overhang_deg": 44.1
+    },
+    "artdeco_desk_oled_clip": {
+      "steep_overhang_area_mm2": 0.0,
+      "max_overhang_deg": 43.3
+    },
+    "artdeco_desk_knob": {
+      "steep_overhang_area_mm2": 0.0,
+      "max_overhang_deg": 44.8
+    },
+    "artdeco_desk_fit_test": {
+      "steep_overhang_area_mm2": 0.0,
+      "max_overhang_deg": 45.0
+    }
+  },
+  "ok": true,
+  "structural_retention_checks": {
+    "esp32_bottom_stop_solid_mm3": 39.9,
+    "knob_dbore_wall_9p5mm_depth_mm3": 124.72
+  }
+}

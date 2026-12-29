@@ -1,0 +1,26 @@
+# Local credentials & board MAC overrides (NEVER commit)
+.env
+.env.*
+!.env.example
+.flash_boards.env
+secrets.h
+**/secrets.h
+!**/secrets.h.example
+devices.json
+snapshot.json
+tuya-local-key/
+
+# Compiled firmware images & build directories (embed secrets.h in .rodata)
+.pio/
+build/
+*.bin
+*.elf
+*.map
+*.log
+compile_commands.json
+
+# Python / OS / Editor artifacts
+.venv/
+__pycache__/
+*.pyc
+.DS_Store

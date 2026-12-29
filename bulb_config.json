@@ -1,0 +1,122 @@
+{
+  "timezone_offset_mins": 330,
+  "alerts": {
+    "calendar": {
+      "enabled": true,
+      "hue_deg": 225,
+      "sat_pct": 100,
+      "blinks": 3,
+      "high_pct": 100,
+      "low_pct": 10,
+      "on_ms": 650,
+      "off_ms": 450,
+      "double_tap": false,
+      "pause_ms": 900
+    },
+    "gmail": {
+      "enabled": true,
+      "hue_deg": 0,
+      "sat_pct": 100,
+      "blinks": 3,
+      "high_pct": 100,
+      "low_pct": 10,
+      "on_ms": 450,
+      "off_ms": 450,
+      "double_tap": false,
+      "pause_ms": 900
+    },
+    "discord": {
+      "enabled": false,
+      "hue_deg": 285,
+      "sat_pct": 100,
+      "blinks": 2,
+      "high_pct": 100,
+      "low_pct": 10,
+      "on_ms": 400,
+      "off_ms": 400,
+      "double_tap": true,
+      "pause_ms": 900
+    },
+    "sleep": {
+      "enabled": true,
+      "hue_deg": 25,
+      "sat_pct": 100,
+      "blinks": 3,
+      "high_pct": 100,
+      "low_pct": 12,
+      "on_ms": 1100,
+      "off_ms": 600,
+      "double_tap": false,
+      "pause_ms": 900
+    }
+  },
+  "sleep_schedule": {
+    "enabled": true,
+    "reminder_time": "01:00",
+    "quiet_start": "01:30",
+    "quiet_end": "08:30",
+    "mute_alerts_in_quiet_hours": false,
+    "post_action": "dim",
+    "warm_brightness_pct": 15,
+    "warm_temp_pct": 10
+  },
+  "bulb_health": {
+    "enabled": true,
+    "night_off_enabled": true,
+    "night_off_time": "01:30",
+    "morning_off_enabled": true,
+    "morning_off_time": "08:30",
+    "max_continuous_on_mins": 240,
+    "poll_interval_secs": 300,
+    "default_max_brightness_pct": 70
+  },
+  "led_strip": {
+    "enabled": true,
+    "mac": "021122334404",
+    "default_ip": "192.168.4.17",
+    "wiring": "GRB",
+    "night_sleep_enabled": true,
+    "night_start": "00:00",
+    "night_end": "08:30",
+    "night_rgb": [26, 7, 0],
+    "market_enabled": true,
+    "market_weekdays_only": true,
+    "market_morning_start": "09:15",
+    "market_morning_end": "10:30",
+    "market_evening_start": "19:00",
+    "market_evening_end": "20:00",
+    "market_red_threshold_pct": 0.0,
+    "market_red_rgb": [255, 0, 0],
+    "market_green_rgb": [0, 255, 0],
+    "party_enabled": true,
+    "party_start": "23:30",
+    "party_end": "23:45",
+    "party_transition": "gradual",
+    "party_speed_delay": 5,
+    "party_colors": [
+      [255, 0, 90],
+      [255, 0, 200],
+      [180, 0, 255],
+      [90, 0, 255],
+      [0, 60, 255],
+      [0, 180, 255],
+      [0, 255, 210],
+      [0, 255, 90],
+      [90, 255, 0],
+      [255, 130, 0],
+      [255, 45, 0],
+      [255, 0, 25]
+    ]
+  },
+  "midnight_siren": {
+    "enabled": true,
+    "start_time": "23:59",
+    "duration_secs": 60,
+    "step_ms": 400,
+    "primary_hue_deg": 0,
+    "secondary_hue_deg": 240,
+    "sat_pct": 100,
+    "brightness_pct": 100,
+    "skip_if_off": false
+  }
+}

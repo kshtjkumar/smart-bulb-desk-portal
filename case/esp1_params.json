@@ -1,0 +1,50 @@
+{
+  "_comment": "Single source of truth for Matching Bedside Mini Art Deco V2 Pod (Measured ESP32-C3 50x25mm + SmartElex VL53L5CX 25.4x25.4mm Qwiic ToF gesture sensor). Regenerate via: uv run --with trimesh --with manifold3d --with numpy --with matplotlib --with pillow python case/build_esp1_pod.py",
+  "printer": {
+    "clearance_mm": 0.45,
+    "wall_mm": 2.4
+  },
+  "enclosure": {
+    "body_width_mm": 40.0,
+    "wing_width_mm": 46.0,
+    "total_height_mm": 80.0,
+    "plinth_height_mm": 4.0,
+    "crown_t1_height_mm": 4.0,
+    "crown_t2_height_mm": 4.0,
+    "depth_mm": 46.0,
+    "shadow_gap_mm": 1.6,
+    "backplate_base_mm": 2.8,
+    "backplate_rail_h_mm": 3.4,
+    "dovetail_overhang_mm": 1.4,
+    "keyhole_head_d_mm": 9.4,
+    "keyhole_shank_w_mm": 4.8
+  },
+  "esp32_c3": {
+    "pcb_length_mm": 50.0,
+    "pcb_length_buffer_mm": 5.0,
+    "pcb_width_mm": 25.0,
+    "pcb_width_clearance_side_mm": 0.70,
+    "pcb_thickness_mm": 1.6,
+    "rear_standoff_mm": 3.6,
+    "bottom_z_mm": 8.0,
+    "dupont_height_forward_mm": 22.5,
+    "usb_arch_width_mm": 16.0,
+    "usb_arch_depth_mm": 12.0,
+    "usb_x_offset_mm": 0.0
+  },
+  "vl53l5cx": {
+    "center_z_mm": 50.0,
+    "pcb_width_mm": 25.4,
+    "pcb_height_mm": 25.4,
+    "pcb_thickness_mm": 1.6,
+    "module_depth_mm": 5.0,
+    "front_bezel_wall_mm": 1.4,
+    "eye_inner_width_mm": 10.0,
+    "eye_inner_height_mm": 10.0,
+    "chip_width_mm": 6.4,
+    "chip_height_mm": 6.4,
+    "fov_half_angle_deg": 30.0,
+    "qwiic_slot_width_mm": 14.0,
+    "qwiic_plug_drop_z_mm": 12.0
+  }
+}
